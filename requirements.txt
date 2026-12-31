@@ -2,5 +2,8 @@ Flask
 flask-cors
 psutil
 watchdog
-WMI
-gunicorn
+WMI; sys_platform == "win32"
+gunicorn; sys_platform != "win32"
+psycopg[binary]
+python-dotenv
+requests
