@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Secure File Transfer Monitoring Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script>
+        setInterval(function () {
+            window.location.reload();
+        }, 5000);
+    </script>
+</head>
+
+<body>
+
+    <!-- Dashboard Header -->
+    <header class="header">
+        <div>
+            <h1>Secure File Transfer Monitoring System</h1>
+            <p>Real-Time Security Operations Dashboard</p>
+        </div>
+
+        <div class="live-status">
+            <span class="live-dot"></span>
+            LIVE MONITORING
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- Dashboard Statistics -->
+        <section class="stats">
+
+            <div class="card">
+                <div class="card-icon">📁</div>
+                <h3>Total File Events</h3>
+                <p>{{ total_events }}</p>
+                <span>File activity detected</span>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">🛡️</div>
+                <h3>Security Alerts</h3>
+                <p>{{ total_alerts }}</p>
+                <span>Security notifications</span>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">⚙️</div>
+                <h3>Process Events</h3>
+                <p>{{ total_processes }}</p>
+                <span>Sysmon process records</span>
+            </div>
+
+        </section>
+
+
+        <!-- Recent File Events -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>📁 Recent File Events</h2>
+                <span class="section-label">FILE MONITORING</span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="process-table">
+
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Event</th>
+                            <th>File Name</th>
+                            <th>User</th>
+                            <th>Security Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for event in events %}
+
+                        {% set status = (event.status or 'UNKNOWN')|upper %}
+
+                        <tr>
+
+                            <td>{{ event.timestamp }}</td>
+
+                            <td>
+                                <span class="event-badge">
+                                    {{ event.event_type }}
+                                </span>
+                            </td>
+
+                            <td>{{ event.file_name or 'N/A' }}</td>
+
+                            <td>{{ event.user_name or 'N/A' }}</td>
+
+                            <td>
+                                <span class="status-badge
+                                    {% if status in ['AUTHORIZED', 'DETECTED'] %}
+                                        status-success
+                                    {% elif status in ['UNAUTHORIZED', 'DELETED', 'BLOCKED'] %}
+                                        status-danger
+                                    {% else %}
+                                        status-warning
+                                    {% endif %}">
+                                    {{ status }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                No file events found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- System Process Monitoring -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>⚙️ System Process Monitoring</h2>
+                <span class="section-label">SYSMON</span>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table class="process-table">
+
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Process Name</th>
+                            <th>PID</th>
+                            <th>Process Path</th>
+                            <th>Command Line</th>
+                            <th>User</th>
+                            <th>Parent Process</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for process in process_events %}
+
+                        <tr>
+
+                            <td>{{ process.timestamp }}</td>
+
+                            <td>{{ process.file_name or 'N/A' }}</td>
+
+                            <td>{{ process.process_id or 'N/A' }}</td>
+
+                            <td class="long-text">
+                                {{ process.source_path or 'N/A' }}
+                            </td>
+
+                            <td class="long-text">
+                                {{ process.command_line or 'N/A' }}
+                            </td>
+
+                            <td>{{ process.user_name or 'N/A' }}</td>
+
+                            <td class="long-text">
+                                {{ process.process_name or 'N/A' }}
+                            </td>
+
+                            <td>
+                                <span class="status-badge status-success">
+                                    {{ process.status or 'DETECTED' }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No process events found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Security Alerts -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>🚨 Security Alerts</h2>
+                <span class="section-label">THREAT DETECTION</span>
+            </div>
+
+            <div class="alerts-container">
+
+                {% for alert in alerts %}
+
+                {% set severity = (alert.severity or 'LOW')|upper %}
+
+                <div class="alert
+                    {% if severity == 'HIGH' %}
+                        alert-high
+                    {% elif severity == 'MEDIUM' %}
+                        alert-medium
+                    {% else %}
+                        alert-low
+                    {% endif %}">
+
+                    <!-- Alert Heading -->
+                    <div class="alert-heading">
+
+                        <strong>
+                            {{ alert.alert_type or 'UNKNOWN ALERT' }}
+                        </strong>
+
+                        <span class="severity-badge">
+                            {{ severity }}
+                        </span>
+
+                    </div>
+
+                    <!-- Alert Description -->
+                    <p>
+                        {{ alert.description or 'No description available.' }}
+                    </p>
+
+                    <!-- Alert Details -->
+                    <div class="alert-details">
+
+                        <small>
+                            <strong>Time:</strong>
+                            {{ alert.timestamp or 'N/A' }}
+                        </small>
+
+                        <small>
+                            <strong>Affected File:</strong>
+                            {{ alert.file_path or 'Not available' }}
+                        </small>
+
+                        <small>
+                            <strong>Status:</strong>
+                            {{ alert.status or 'OPEN' }}
+                        </small>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p class="empty">
+                    No security alerts found.
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Dashboard Footer -->
+    <footer>
+        Secure File Transfer Monitoring System |
+        Cybersecurity Project
+    </footer>
+
+</body>
+</html>

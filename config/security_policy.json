@@ -1,0 +1,15 @@
+{
+  "sensitive_extensions": [".pdf", ".docx", ".xlsx", ".csv", ".txt", ".sql"],
+  "restricted_directories": [
+    "C:/Users/akash/Restricted",
+    "C:/Users/akash/USB_Restricted"
+  ],
+  "allowed_directories": [
+    "C:/Users/akash/SecureFileTransferMonitoring",
+    "C:/Users/akash/Approved"
+  ],
+  "monitored_directories": [
+    "C:/Users/akash/SecureFileTransferMonitoring/monitored"
+  ],
+  "alert_on_sensitive_file": true
+}
