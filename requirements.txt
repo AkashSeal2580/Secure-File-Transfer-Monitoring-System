@@ -1,0 +1,6 @@
+Flask
+flask-cors
+psutil
+watchdog
+WMI
+gunicorn
