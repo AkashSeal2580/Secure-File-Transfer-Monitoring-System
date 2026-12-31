@@ -1,3 +1,4 @@
+@"
 Flask
 flask-cors
 psutil
@@ -7,3 +8,6 @@ gunicorn; sys_platform != "win32"
 psycopg[binary]
 python-dotenv
 requests
+Flask-Login
+Flask-WTF
+"@ | Set-Content requirements.txt
