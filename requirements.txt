@@ -1,4 +1,4 @@
-@"
+
 Flask
 flask-cors
 psutil
@@ -10,4 +10,3 @@ python-dotenv
 requests
 Flask-Login
 Flask-WTF
-"@ | Set-Content requirements.txt
